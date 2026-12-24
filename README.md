@@ -1,3 +1,26 @@
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/banner-phone.svg">
+  <img src="docs/assets/banner.svg" width="100%" alt="PES-VCS: a small Git-style version control system written in C">
+</picture>
+
+<p align="center">
+<br>
+<b>Course project</b> &nbsp;·&nbsp; Operating Systems, PES University &nbsp;·&nbsp; <a href="report.pdf">PDF report</a>
+</p>
+
+## At a glance
+
+PES-VCS stores files the way Git does: every blob, directory and commit is an object named by its SHA-256 hash. I implemented object storage, trees, the staging index and commits in C, with unit tests for objects and trees and an integration test script.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/flow-phone.svg">
+  <img src="docs/assets/flow.svg" width="100%" alt="Objects, trees, index, commit, then log and refs">
+</picture>
+
+The report below is the course submission: a checklist, screenshot evidence for each phase, and written answers on how branches, checkouts and garbage collection work.
+
+---
+
 # PES-VCS Submission Checklist and Report
 
 This README is rewritten as a submission-focused report with direct evidence links and complete answers for Phase 5 and Phase 6.
