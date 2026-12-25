@@ -107,7 +107,7 @@ ways and checks that the tests notice.
 ### Measured results
 
 Everything below was run on Ubuntu 24.04 (x86-64, gcc 13.3 and clang 18.1, git 2.43);
-the raw output is in [docs/results/](docs/results/). Not run: macOS (see Limitations).
+the raw output is in [docs/results/](docs/results/). macOS (Apple Silicon) is tested by GitHub Actions on every push, not on a laptop by hand (see Limitations).
 
 | Check | Result |
 |---|---|
@@ -146,7 +146,7 @@ Start at [docs/README.md](docs/README.md). In short:
 * Local only: no clone, fetch or push. No rebase, stash, reset, rename detection, annotated tags or config.
 * Not on-disk compatible with Git: object *ids and bytes* match, but objects are stored uncompressed, with no pack files, and the index and refs are simplified. `git` cannot open a `.minigit` directory.
 * Not built for big repositories (one file per object, `status` re-hashes files, diff memory is capped).
-* **macOS has not been run by the author of these changes** (no Mac available); it is configured in CI (`macos-latest`, Apple Silicon) and uses only POSIX calls. The GitHub Actions workflow has not been run either; every command in it was run locally on Linux.
+* **macOS is tested by GitHub Actions, not by hand.** The CI workflow builds and runs the whole suite on `macos-latest` (Apple Silicon) with gcc and clang, and it is green. Nobody has yet run it on a physical Mac, so if a step in the docs fails on yours, that is a bug worth reporting. The first CI run found three real macOS problems, now fixed (see `docs/02-what-changed.md`).
 * The Clang sanitizer build was not run locally (no sanitizer runtime in the build environment); the GCC one was.
 
 ## Project layout
