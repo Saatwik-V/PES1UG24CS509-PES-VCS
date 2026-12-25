@@ -47,9 +47,10 @@ jobs:
         if: matrix.cc == 'clang'
         run: |
           make CC=clang BUILD=build-asan CFLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer" build-asan/test_diff build-asan/test_commit || true
-          for t in commit diff fsck_gc; do
-            echo "=== test_$t"; ASAN_OPTIONS=verbosity=1:print_summary=1 UBSAN_OPTIONS=print_stacktrace=1 ./build-asan/test_$t 2>&1 | tail -40; echo "rc=${PIPESTATUS[0]}"
-          done
+          rm -f /tmp/san.*
+          ASAN_OPTIONS=log_path=/tmp/san.asan UBSAN_OPTIONS=log_path=/tmp/san.ubsan:print_stacktrace=1 ./build-asan/test_diff; echo "rc=$?"
+          ls -la /tmp/san.* || true
+          cat /tmp/san.* 2>/dev/null | head -60
           uname -r; sysctl vm.mmap_rnd_bits || true
 
   secrets:
