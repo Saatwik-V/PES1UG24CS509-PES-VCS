@@ -20,6 +20,7 @@ static const Command commands[] = {
     { "status",    cmd_status,    "status [-s]",                       "Show staged, unstaged and untracked files", 1 },
     { "commit",    cmd_commit,    "commit -m <msg> [--allow-empty]",   "Record the staged snapshot", 1 },
     { "log",       cmd_log,       "log [--oneline] [--parents] [--all] [-n N] [<rev>]", "Show history", 1 },
+    { "diff",      cmd_diff,      "diff [--cached] | diff <rev> <rev>", "Show changes as a unified diff", 1 }, /*M3*/
     { "branch",    cmd_branch,    "branch [-v] | branch <name> [<rev>] | branch -d|-D <name>", "List, create or delete branches", 1 }, /*M2*/
     { "checkout",  cmd_checkout,  "checkout [-b <new>] <branch|rev>",  "Switch branches or detach HEAD at a commit", 1 }, /*M2*/
     { "tag",       cmd_tag,       "tag | tag <name> [<rev>] | tag -d <name>", "List, create or delete lightweight tags", 1 }, /*M2*/
