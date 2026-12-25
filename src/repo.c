@@ -57,13 +57,40 @@ int repo_open(void) {
 
 const char *repo_root(void) { return g_root; }
 
+// Resolve symlinks in an absolute path. The last component may not exist (a deleted file that
+// is being staged for removal), so resolve its directory and re-attach the name. If nothing can
+// be resolved the path is returned unchanged.
+static const char *abs_resolve(const char *arg, char *buf, size_t bufsz) {
+    char tmp[PATH_MAX];
+    if (realpath(arg, tmp)) { snprintf(buf, bufsz, "%s", tmp); return buf; }
+    const char *slash = strrchr(arg, '/');
+    if (!slash || slash == arg) return arg;
+    char dir[PATH_MAX];
+    size_t dl = (size_t)(slash - arg);
+    if (dl >= sizeof dir) return arg;
+    memcpy(dir, arg, dl);
+    dir[dl] = '\0';
+    if (!realpath(dir, tmp)) return arg;
+    size_t tl = strcmp(tmp, "/") == 0 ? 0 : strlen(tmp), nl = strlen(slash + 1);
+    if (tl + nl + 2 > bufsz) return arg;
+    memcpy(buf, tmp, tl);
+    buf[tl] = '/';
+    memcpy(buf + tl + 1, slash + 1, nl + 1);
+    return buf;
+}
+
 int repo_user_path(const char *arg, char *out, size_t outsz, int allow_empty) {
     char joined[PATH_MAX * 2];
     if (arg[0] == '/') {
+        // g_root came from getcwd(), i.e. with every symlink resolved. The user may have typed the
+        // same place through a symlink (on macOS /var is a link to /private/var, so a temp
+        // directory is spelled differently by the shell and by getcwd), so compare resolved paths.
+        char resolved[PATH_MAX];
+        const char *abs = abs_resolve(arg, resolved, sizeof resolved);
         size_t rl = strlen(g_root);
-        if (strncmp(arg, g_root, rl) != 0 || (arg[rl] != '/' && arg[rl] != '\0'))
+        if (strncmp(abs, g_root, rl) != 0 || (abs[rl] != '/' && abs[rl] != '\0'))
             return mg_err("'%s' is outside the repository", arg);
-        snprintf(joined, sizeof joined, "%s", arg + rl);
+        snprintf(joined, sizeof joined, "%s", abs + rl);
         // joined starts with '/' (or is empty): make it relative
         memmove(joined, joined + (joined[0] == '/' ? 1 : 0), strlen(joined) + 1);
     } else if (g_prefix[0]) {

@@ -121,6 +121,13 @@ check_fail "one bad path makes the whole add fail" mg add fine.txt nonexistent.t
 eq "all-or-nothing: fine.txt not staged" "$(mg ls-files | grep -c fine.txt)" "0"
 # absolute path inside the repo works
 check "add absolute path inside the repo" mg add "$PWD/fine.txt"
+# the same place reached through a symlinked directory (on macOS /var -> /private/var, so a temp
+# directory is spelled one way by the shell and another by getcwd; regression found by macOS CI)
+ln -s "$PWD" "$T/viaLink"
+printf 'linked\n' > viaLink.txt
+check "add absolute path spelled through a symlink" mg add "$T/viaLink/viaLink.txt"
+eq "the symlink-spelled path was staged under its real name" "$(mg ls-files | grep -c '^viaLink.txt$')" "1"
+check_fail "a symlink-spelled path outside the repo is still refused" mg add "$T/viaLink/../outside/s.txt"
 
 # ── deletions, modes, symlinks ──────────────────────────────────────────────
 newrepo
