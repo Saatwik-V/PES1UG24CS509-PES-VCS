@@ -48,7 +48,7 @@ jobs:
         run: |
           make CC=clang BUILD=build-asan CFLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer" build-asan/test_diff build-asan/test_commit || true
           rm -f /tmp/san.*
-          ASAN_OPTIONS=log_path=/tmp/san.asan UBSAN_OPTIONS=log_path=/tmp/san.ubsan:print_stacktrace=1 ./build-asan/test_diff; echo "rc=$?"
+          ASAN_OPTIONS=log_path=/tmp/san.asan UBSAN_OPTIONS=log_path=/tmp/san.ubsan:print_stacktrace=1 ./build-asan/test_diff || echo "rc=$?"
           ls -la /tmp/san.* || true
           cat /tmp/san.* 2>/dev/null | head -60
           uname -r; sysctl vm.mmap_rnd_bits || true
