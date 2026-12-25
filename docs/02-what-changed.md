@@ -131,3 +131,7 @@ All from commands run on Ubuntu 24.04 (x86-64, 2 CPUs); see `docs/results/`:
 * `commit` with nothing staged now fails (before, it silently created an empty commit); use `commit --allow-empty`.
 * `add` now fails for a missing path or a path outside the repository (before it printed an error and exited 0).
 * Tree objects are written in Git's order, so ids of trees that contain both a directory and a file with a similar name differ from what the old code produced.
+
+## Licence
+
+* `LICENSE` added (MIT). The course skeleton files are credited in the README.

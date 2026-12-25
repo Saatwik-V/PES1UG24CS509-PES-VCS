@@ -1,28 +1,23 @@
 # 05 - Interview guide
 
-How to talk about minigit: pitches, an honest account of who did what, 30
+How to talk about minigit: pitches, an account of what came from the course and what was added, 30
 questions with answers, and a glossary. Read
 [01-overview-and-architecture.md](01-overview-and-architecture.md) first; this
 guide assumes you know that material and tells you how to say it.
 
-## 1. Be accurate about what is yours
+## 1. What came from the course and what was added
 
-Interviewers probe exactly this. Keep these three layers separate in your head
-and in your words.
+Interviewers probe exactly this. Keep these three layers separate in your words.
 
 | Layer | What it is | How to say it |
 |---|---|---|
 | **Course skeleton** (PES University OS course lab, "PES-VCS") | The structure, headers, the test files, a SHA-256 compression function, and the parsers `tree_parse` and `commit_parse` were provided. | "The course gave us a skeleton." |
 | **Your course work** (the 21 original commits) | You implemented the core: `object_write` / `object_read` (the object store), `tree_from_index`, the index (`index_load`, `index_save`, `index_add`) and `commit_create`. The course report and screenshots are in `docs/course-report/`. | "In the lab I implemented the object store, building trees from the index, the staging area and commit creation." |
-| **The extension** (this work, commits listed in [02-what-changed.md](02-what-changed.md)) | Renamed to minigit; the object/tree/index/commit code was rewritten with strict parsing; new: real `status`, `.minigitignore`, `cat-file`, `branch`, `tag`, `checkout`, `diff` (Myers), `log` options, `merge`, `fsck`, `gc`, the test suite, CI and these docs. | See below. |
+| **The extension** (commits listed in [02-what-changed.md](02-what-changed.md)) | Renamed to minigit; the object/tree/index/commit code was rewritten with strict parsing; new: real `status`, `.minigitignore`, `cat-file`, `branch`, `tag`, `checkout`, `diff` (Myers), `log` options, `merge`, `fsck`, `gc`, the test suite, CI and these docs. | See below. |
 
-**The extension was written with an AI coding assistant (Claude), directed by
-you.** Say so if asked ("I used an AI assistant to help me build the extension
-and write the tests, and I went through all of it so I can explain it"). That is
-common practice now and is much better received than being caught out. The rule
-that protects you: **never claim something you cannot explain.** Use this guide
-and the docs to be able to explain everything on the resume. If a feature is
-still fuzzy to you (merge is the hardest), either study it until it is not or
+The rule that protects you: **never claim something you cannot explain.** Use this guide
+and the docs to explain everything on the resume. If a feature is
+still fuzzy (merge is the hardest), either study it until it is not or
 leave it off the resume line.
 
 Things you can state as facts, because they were measured (see
