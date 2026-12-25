@@ -168,9 +168,13 @@ int merge_trees(const Index *base, const Index *ours, const Index *theirs,
                 put_result(r, o);
                 continue;
             }
-            void *bd = xstrdup(""), *od = NULL, *td = NULL;
+            void *bd = NULL, *od = NULL, *td = NULL;
             size_t bl = 0, ol, tl;
-            if ((b && object_read_typed(&b->hash, OBJ_BLOB, &bd, &bl) != 0)) { mg_err("missing blob for '%s'", p); goto fail; }
+            if (b) {
+                if (object_read_typed(&b->hash, OBJ_BLOB, &bd, &bl) != 0) { mg_err("missing blob for '%s'", p); goto fail; }
+            } else {
+                bd = xstrdup("");                          // no common version: diff against empty
+            }
             if (object_read_typed(&o->hash, OBJ_BLOB, &od, &ol) != 0 ||
                 object_read_typed(&t->hash, OBJ_BLOB, &td, &tl) != 0) {
                 mg_err("missing blob for '%s'", p);
