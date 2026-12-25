@@ -6,6 +6,9 @@
 #define TESTLIB_H
 
 #define _POSIX_C_SOURCE 200809L
+#ifdef __APPLE__
+#define _DARWIN_C_SOURCE  /* macOS hides mkdtemp & co. behind this when _POSIX_C_SOURCE is set */
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -8,6 +8,9 @@
 #ifndef _POSIX_C_SOURCE
 #define _POSIX_C_SOURCE 200809L
 #endif
+#ifdef __APPLE__
+#define _DARWIN_C_SOURCE  /* macOS hides mkdtemp & co. behind this when _POSIX_C_SOURCE is set */
+#endif
 
 #ifndef MINIGIT_H
 #define MINIGIT_H
