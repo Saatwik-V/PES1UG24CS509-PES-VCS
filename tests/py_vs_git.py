@@ -176,6 +176,24 @@ NAMES = ["a", "a.b", "a-b", "a b", "z", "Z", "_x", "x~1", "caf\u00e9", "0", "1.t
 DIRS = ["a", "a.b", "a-b", "d", "d/e", "d/e/f", "lib", "Lib"]
 
 
+def _fs_is_case_sensitive():
+    with tempfile.TemporaryDirectory() as d:
+        open(os.path.join(d, "probe"), "w").close()
+        return not os.path.exists(os.path.join(d, "PROBE"))
+
+
+CASE_SENSITIVE_FS = _fs_is_case_sensitive()
+
+
+def case_collision(p, q):
+    """True if two paths differ only by letter case somewhere along their shared prefix."""
+    for x, y in zip(p.split("/"), q.split("/")):
+        if x == y:
+            continue
+        return x.lower() == y.lower()
+    return False
+
+
 def random_spec(rng):
     spec = {}
     for _ in range(rng.randint(1, 14)):
@@ -185,6 +203,8 @@ def random_spec(rng):
         # a path may not be both a file and a directory prefix of another path
         if any(p.startswith(path + "/") or path.startswith(p + "/") for p in spec):
             continue
+        if not CASE_SENSITIVE_FS and any(case_collision(p, path) for p in spec):
+            continue  # 'Lib/z' and 'lib/z' are the same file on macOS (APFS) and Windows
         kind = rng.random()
         if kind < 0.1:
             spec[path] = ("l", rng.choice(["target", "../up", "d/e"]))
@@ -246,7 +266,7 @@ def test_object_ids(rng, base):
             spec = new
             ma, gb = commit_both(a, b, "commit %d" % c)
             lm = mg(a, "ls-files")[1].split("\n")
-            lg = git(b, "ls-files")[1].split("\n")
+            lg = git(b, "-c", "core.quotepath=off", "ls-files")[1].split("\n")
             check(tree_id_mg(a) == tree_id_git(b), "round %d commit %d: tree id" % (r, c),
                   "only minigit: %s\nonly git: %s" % (sorted(set(lm) - set(lg)), sorted(set(lg) - set(lm))))
             check(ma == gb, "round %d commit %d: commit id" % (r, c))
