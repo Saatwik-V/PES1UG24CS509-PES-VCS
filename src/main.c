@@ -26,6 +26,8 @@ static const Command commands[] = {
     { "merge",     cmd_merge,     "merge <rev> | merge --abort",       "Join another history into the current branch", 1 }, /*M4*/
     { "tag",       cmd_tag,       "tag | tag <name> [<rev>] | tag -d <name>", "List, create or delete lightweight tags", 1 }, /*M2*/
     { "cat-file",  cmd_cat_file,  "cat-file -t|-s|-p <object>",        "Inspect an object (type, size, contents)", 1 },
+    { "fsck",      cmd_fsck,      "fsck",                              "Verify every object and ref", 1 }, /*M5*/
+    { "gc",        cmd_gc,        "gc [--dry-run]",                    "Delete unreachable objects", 1 }, /*M5*/
     { "ls-files",  cmd_ls_files,  "ls-files",                          "List files in the index", 1 },
     { "rev-parse", cmd_rev_parse, "rev-parse <rev>",                   "Print the full id a name resolves to", 1 },
 };
