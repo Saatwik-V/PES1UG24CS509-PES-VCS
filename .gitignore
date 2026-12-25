@@ -1,0 +1,35 @@
+# Build output
+/build/
+/build-asan/
+*.o
+*.a
+*.dSYM/
+/minigit
+/test_*
+!/test_*.c
+!/test_*.sh
+
+# Test sandboxes and local repositories created by running the tool here
+/.minigit/
+/tmp/
+
+# Secrets and local config: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+id_rsa*
+secrets.*
+
+# OS / editor noise
+.DS_Store
+*.swp
+*~
+.vscode/
+.idea/
+
+# Python caches (used by the test drivers)
+__pycache__/
+*.pyc
