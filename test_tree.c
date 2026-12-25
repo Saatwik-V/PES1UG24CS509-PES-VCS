@@ -4,7 +4,7 @@
 //   make test_tree
 //   ./test_tree
 
-#include "pes.h"
+#include "minigit.h"
 #include "tree.h"
 #include <stdio.h>
 #include <string.h>
@@ -99,8 +99,8 @@ void test_tree_determinism(void) {
 
 int main(void) {
     int rc __attribute__((unused));
-    rc = system("rm -rf .pes");
-    rc = system("mkdir -p .pes/objects .pes/refs/heads");
+    rc = system("rm -rf .minigit");
+    rc = system("mkdir -p .minigit/objects .minigit/refs/heads");
 
     test_tree_roundtrip();
     test_tree_determinism();

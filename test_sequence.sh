@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# test_sequence.sh — End-to-end integration test for PES-VCS
+# test_sequence.sh — End-to-end integration test for minigit
 #
 # Run from the repository root after compiling:
 #   make
@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-PES="$(cd "$(dirname "$0")" && pwd)/pes"
+MINIGIT="${MINIGIT:-$(cd "$(dirname "$0")" && pwd)/build/minigit}"
 TEST_DIR="$(mktemp -d)"
 
 cleanup() {
@@ -18,63 +18,63 @@ trap cleanup EXIT
 
 cd "$TEST_DIR"
 
-echo "=== PES-VCS Integration Test ==="
+echo "=== minigit Integration Test ==="
 echo ""
 
 # ── Init ───────────────────────────────────────────────────────────────────
 echo "--- Repository Initialization ---"
-$PES init
-[ -d .pes/objects ] && echo "PASS: .pes/objects exists" || echo "FAIL: .pes/objects missing"
-[ -d .pes/refs/heads ] && echo "PASS: .pes/refs/heads exists" || echo "FAIL: .pes/refs/heads missing"
-[ -f .pes/HEAD ] && echo "PASS: .pes/HEAD exists" || echo "FAIL: .pes/HEAD missing"
+$MINIGIT init
+[ -d .minigit/objects ] && echo "PASS: .minigit/objects exists" || echo "FAIL: .minigit/objects missing"
+[ -d .minigit/refs/heads ] && echo "PASS: .minigit/refs/heads exists" || echo "FAIL: .minigit/refs/heads missing"
+[ -f .minigit/HEAD ] && echo "PASS: .minigit/HEAD exists" || echo "FAIL: .minigit/HEAD missing"
 echo ""
 
 # ── Add and Status ─────────────────────────────────────────────────────────
 echo "--- Staging Files ---"
 echo "version 1" > file.txt
 echo "hello world" > hello.txt
-$PES add file.txt hello.txt
+$MINIGIT add file.txt hello.txt
 echo "Status after add:"
-$PES status
+$MINIGIT status
 echo ""
 
 # ── First Commit ───────────────────────────────────────────────────────────
 echo "--- First Commit ---"
-$PES commit -m "Initial commit"
+$MINIGIT commit -m "Initial commit"
 echo ""
 echo "Log after first commit:"
-$PES log
+$MINIGIT log
 echo ""
 
 # ── Modify and Recommit ───────────────────────────────────────────────────
 echo "--- Second Commit ---"
 echo "version 2" >> file.txt
-$PES add file.txt
-$PES commit -m "Update file.txt"
+$MINIGIT add file.txt
+$MINIGIT commit -m "Update file.txt"
 echo ""
 
 # ── Third Commit ──────────────────────────────────────────────────────────
 echo "--- Third Commit ---"
 echo "goodbye" > bye.txt
-$PES add bye.txt
-$PES commit -m "Add farewell"
+$MINIGIT add bye.txt
+$MINIGIT commit -m "Add farewell"
 echo ""
 
 echo "--- Full History ---"
-$PES log
+$MINIGIT log
 echo ""
 
 echo "--- Reference Chain ---"
 echo "HEAD:"
-cat .pes/HEAD
+cat .minigit/HEAD
 echo "refs/heads/main:"
-cat .pes/refs/heads/main
+cat .minigit/refs/heads/main
 echo ""
 
 echo "--- Object Store ---"
 echo "Objects created:"
-find .pes/objects -type f | wc -l
-find .pes/objects -type f | sort
+find .minigit/objects -type f | wc -l
+find .minigit/objects -type f | sort
 echo ""
 
 echo "=== All integration tests completed ==="

@@ -7,7 +7,7 @@
 #ifndef TREE_H
 #define TREE_H
 
-#include "pes.h"
+#include "minigit.h"
 
 #define MAX_TREE_ENTRIES 1024
 
@@ -31,7 +31,7 @@ int tree_parse(const void *data, size_t len, Tree *tree_out);
 int tree_serialize(const Tree *tree, void **data_out, size_t *len_out);
 
 // Build a Tree from the current index contents.
-// This is what `pes commit` uses: it reads the index and constructs a tree
+// This is what `minigit commit` uses: it reads the index and constructs a tree
 // hierarchy that represents the staged snapshot. For nested paths
 // (e.g., "src/main.c"), this function must create subtrees.
 // Writes all tree objects to the object store.

@@ -1,45 +1,42 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -O2
-LDFLAGS = -lcrypto
+# minigit Makefile
+#
+#   make            build build/minigit
+#   make test       run all tests
+#   make clean      remove build output
+CC      ?= cc
+BUILD   ?= build
+CFLAGS  ?= -O2 -g
+WARN    := -std=c11 -Wall -Wextra -Wpedantic -Werror
+LDLIBS  :=
 
-# ─── Main binary ─────────────────────────────────────────────────────────────
-
-SRCS = object.c tree.c index.c commit.c pes.c
-OBJS = $(SRCS:.c=.o)
-
-pes: $(OBJS)
-	$(CC) -o $@ $^ $(LDFLAGS)
-
-%.o: %.c pes.h
-	$(CC) $(CFLAGS) -c $< -o $@
-
-# ─── Test binaries ───────────────────────────────────────────────────────────
-
-test_objects: test_objects.o object.o
-	$(CC) -o $@ $^ $(LDFLAGS)
-
-test_tree: test_tree.o object.o tree.o
-	$(CC) -o $@ $^ $(LDFLAGS)
-
-# ─── Convenience targets ────────────────────────────────────────────────────
+SRCS = object.c tree.c index.c commit.c main.c
+OBJS = $(SRCS:%.c=$(BUILD)/%.o)
 
 .PHONY: all clean test test-unit test-integration
+all: $(BUILD)/minigit
 
-all: pes test_objects test_tree
+$(BUILD)/minigit: $(OBJS)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
 
-clean:
-	rm -f pes test_objects test_tree $(OBJS) test_objects.o test_tree.o
-	rm -rf .pes
+$(BUILD)/%.o: %.c minigit.h | $(BUILD)
+	$(CC) $(CFLAGS) $(WARN) -c $< -o $@
+
+$(BUILD):
+	mkdir -p $(BUILD)
+
+$(BUILD)/test_objects: test_objects.c object.c minigit.h | $(BUILD)
+	$(CC) $(CFLAGS) $(WARN) -o $@ test_objects.c object.c $(LDLIBS)
+
+$(BUILD)/test_tree: test_tree.c object.c tree.c minigit.h | $(BUILD)
+	$(CC) $(CFLAGS) $(WARN) -o $@ test_tree.c object.c tree.c $(LDLIBS)
 
 test: test-unit test-integration
 
-test-unit: test_objects test_tree
-	@echo "=== Running Phase 1 tests ==="
-	./test_objects
-	@echo ""
-	@echo "=== Running Phase 2 tests ==="
-	./test_tree
+test-unit: $(BUILD)/test_objects $(BUILD)/test_tree
+	cd $(BUILD) && ./test_objects && ./test_tree
 
-test-integration: pes
-	@echo "=== Running integration tests ==="
-	bash test_sequence.sh
+test-integration: $(BUILD)/minigit
+	MINIGIT=$(CURDIR)/$(BUILD)/minigit bash test_sequence.sh
+
+clean:
+	rm -rf $(BUILD)

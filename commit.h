@@ -6,13 +6,13 @@
 #ifndef COMMIT_H
 #define COMMIT_H
 
-#include "pes.h"
+#include "minigit.h"
 
 typedef struct {
     ObjectID tree;          // Root tree hash (the project snapshot)
     ObjectID parent;        // Parent commit hash
     int has_parent;         // 0 for the initial commit, 1 otherwise
-    char author[256];       // Author string (from PES_AUTHOR env var)
+    char author[256];       // Author string (from MINIGIT_AUTHOR env var)
     uint64_t timestamp;     // Unix timestamp of commit creation
     char message[4096];     // Commit message
 } Commit;
@@ -42,7 +42,7 @@ int commit_walk(commit_walk_fn callback, void *ctx);
 
 // Read the commit hash that HEAD currently points to.
 // Follows symbolic refs: if HEAD contains "ref: refs/heads/main",
-// reads .pes/refs/heads/main to get the actual commit hash.
+// reads .minigit/refs/heads/main to get the actual commit hash.
 // Returns 0 on success, -1 if no commits yet (empty repository).
 int head_read(ObjectID *id_out);
 

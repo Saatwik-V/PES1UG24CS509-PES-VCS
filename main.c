@@ -1,8 +1,8 @@
-// pes.c — CLI entry point and command dispatch
+// main.c — CLI entry point and command dispatch
 //
-// This file is PROVIDED. Do not modify.
+// Originally supplied by the PES course skeleton; now maintained as part of minigit.
 
-#include "pes.h"
+#include "minigit.h"
 #include "index.h"
 #include "commit.h"
 #include <stdlib.h>
@@ -13,14 +13,14 @@
 
 // ─── PROVIDED: Command Implementations ──────────────────────────────────────
 
-// Usage: pes init
+// Usage: minigit init
 void cmd_init(void) {
-    if (mkdir(PES_DIR, 0755) != 0 && access(PES_DIR, F_OK) != 0) {
-        fprintf(stderr, "error: failed to create %s\n", PES_DIR);
+    if (mkdir(MG_DIR, 0755) != 0 && access(MG_DIR, F_OK) != 0) {
+        fprintf(stderr, "error: failed to create %s\n", MG_DIR);
         return;
     }
     mkdir(OBJECTS_DIR, 0755);
-    mkdir(".pes/refs", 0755);
+    mkdir(".minigit/refs", 0755);
     mkdir(REFS_DIR, 0755);
 
     if (access(HEAD_FILE, F_OK) != 0) {
@@ -31,17 +31,17 @@ void cmd_init(void) {
         }
     }
 
-    printf("Initialized empty PES repository in %s/\n", PES_DIR);
+    printf("Initialized empty minigit repository in %s/\n", MG_DIR);
 }
 
-// Usage: pes add <file>...
+// Usage: minigit add <file>...
 void cmd_add(int argc, char *argv[]) {
     if (argc < 3) {
-        fprintf(stderr, "Usage: pes add <file>...\n");
+        fprintf(stderr, "Usage: minigit add <file>...\n");
         return;
     }
 
-    Index index;
+    static Index index; // static: the struct is ~5.6 MB, too big for the stack (see docs/00-gap-analysis.md #3)
     if (index_load(&index) != 0) {
         fprintf(stderr, "error: failed to load index\n");
         return;
@@ -54,9 +54,9 @@ void cmd_add(int argc, char *argv[]) {
     }
 }
 
-// Usage: pes status
+// Usage: minigit status
 void cmd_status(void) {
-    Index index;
+    static Index index; // static: the struct is ~5.6 MB, too big for the stack (see docs/00-gap-analysis.md #3)
     if (index_load(&index) != 0) {
         fprintf(stderr, "error: failed to load index\n");
         return;
@@ -64,7 +64,7 @@ void cmd_status(void) {
     index_status(&index);
 }
 
-// Usage: pes commit -m <message>
+// Usage: minigit commit -m <message>
 void cmd_commit(int argc, char *argv[]) {
     if (argc < 4 || strcmp(argv[2], "-m") != 0) {
         fprintf(stderr, "error: commit requires a message (-m \"message\")\n");
@@ -94,7 +94,7 @@ static void print_commit(const ObjectID *id, const Commit *commit, void *ctx) {
     printf("\n    %s\n\n", commit->message);
 }
 
-// Usage: pes log
+// Usage: minigit log
 void cmd_log(void) {
     if (commit_walk(print_commit, NULL) != 0) {
         fprintf(stderr, "No commits yet.\n");
@@ -105,9 +105,9 @@ void cmd_log(void) {
 
 int main(int argc, char *argv[]) {
     if (argc < 2) {
-        fprintf(stderr, "Usage: pes <command> [args]\n");
+        fprintf(stderr, "Usage: minigit <command> [args]\n");
         fprintf(stderr, "\nCommands:\n");
-        fprintf(stderr, "  init            Create a new PES repository\n");
+        fprintf(stderr, "  init            Create a new minigit repository\n");
         fprintf(stderr, "  add <file>...   Stage files for commit\n");
         fprintf(stderr, "  status          Show working directory status\n");
         fprintf(stderr, "  commit -m <msg> Create a commit from staged files\n");
@@ -124,7 +124,7 @@ int main(int argc, char *argv[]) {
     else if (strcmp(cmd, "log") == 0)      cmd_log();
     else {
         fprintf(stderr, "Unknown command: %s\n", cmd);
-        fprintf(stderr, "Run 'pes' with no arguments for usage.\n");
+        fprintf(stderr, "Run 'minigit' with no arguments for usage.\n");
         return 1;
     }
 

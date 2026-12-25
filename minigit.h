@@ -1,9 +1,15 @@
-// pes.h — Core data structures and constants for PES-VCS
+// minigit.h — Core data structures and constants for minigit
 //
-// This file is PROVIDED. Do not modify.
+// Originally supplied by the PES course skeleton; now maintained as part of minigit.
 
-#ifndef PES_H
-#define PES_H
+// Feature-test macro: ask libc for POSIX.1-2008 (mkstemp, O_DIRECTORY, lstat,
+// fsync, ...) while still compiling in strict -std=c11 mode.
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
+#ifndef MINIGIT_H
+#define MINIGIT_H
 
 #include <stdio.h>
 #include <stdint.h>
@@ -14,11 +20,11 @@
 
 #define HASH_SIZE 32        // SHA-256 produces 32 bytes
 #define HASH_HEX_SIZE 64    // 32 bytes = 64 hex characters
-#define PES_DIR ".pes"
-#define OBJECTS_DIR ".pes/objects"
-#define REFS_DIR ".pes/refs/heads"
-#define INDEX_FILE ".pes/index"
-#define HEAD_FILE ".pes/HEAD"
+#define MG_DIR ".minigit"
+#define OBJECTS_DIR ".minigit/objects"
+#define REFS_DIR ".minigit/refs/heads"
+#define INDEX_FILE ".minigit/index"
+#define HEAD_FILE ".minigit/HEAD"
 
 // ─── Object Types ────────────────────────────────────────────────────────────
 
@@ -45,17 +51,17 @@ void hash_to_hex(const ObjectID *id, char *hex_out);
 int hex_to_hash(const char *hex, ObjectID *id_out);
 
 // ─── Author Configuration ───────────────────────────────────────────────────
-// PES-VCS reads the author name from the environment variable PES_AUTHOR.
-// If unset, it defaults to "PES User <pes@localhost>".
+// minigit reads the author name from the environment variable MINIGIT_AUTHOR.
+// If unset, it defaults to "minigit user <minigit@localhost>".
 //
 // To set your name:
-//   export PES_AUTHOR="Your Name <PESXUG24CS042>"
+//   export MINIGIT_AUTHOR="Your Name <you@example.com>"
 
-#define DEFAULT_AUTHOR "PES User <pes@localhost>"
+#define MG_DEFAULT_AUTHOR "minigit user <minigit@localhost>"
 
-static inline const char* pes_author(void) {
-    const char *env = getenv("PES_AUTHOR");
-    return (env && env[0]) ? env : DEFAULT_AUTHOR;
+static inline const char* mg_author(void) {
+    const char *env = getenv("MINIGIT_AUTHOR");
+    return (env && env[0]) ? env : MG_DEFAULT_AUTHOR;
 }
 
-#endif // PES_H
+#endif // MINIGIT_H

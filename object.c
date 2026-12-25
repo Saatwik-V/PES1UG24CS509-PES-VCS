@@ -2,13 +2,13 @@
 //
 // Every piece of data (file contents, directory listings, commits) is stored
 // as an "object" named by its SHA-256 hash. Objects are stored under
-// .pes/objects/XX/YYYYYY... where XX is the first two hex characters of the
+// .minigit/objects/XX/YYYYYY... where XX is the first two hex characters of the
 // hash ( directory sharding).
 //
 // PROVIDED functions: compute_hash, object_path, object_exists, hash_to_hex, hex_to_hash
 // TODO functions:     object_write, object_read
 
-#include "pes.h"
+#include "minigit.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -141,7 +141,7 @@ void compute_hash(const void *data, size_t len, ObjectID *id_out) {
 }
 
 // Get the filesystem path where an object should be stored.
-// Format: .pes/objects/XX/YYYYYYYY...
+// Format: .minigit/objects/XX/YYYYYYYY...
 // The first 2 hex chars form the shard directory; the rest is the filename.
 void object_path(const ObjectID *id, char *path_out, size_t path_size) {
     char hex[HASH_HEX_SIZE + 1];
@@ -168,7 +168,7 @@ int object_exists(const ObjectID *id) {
 //   1. Build the full object: header ("blob 16\0") + data
 //   2. Compute SHA-256 hash of the FULL object (header + data)
 //   3. Check if object already exists (deduplication) — if so, just return success
-//   4. Create shard directory (.pes/objects/XX/) if it doesn't exist
+//   4. Create shard directory (.minigit/objects/XX/) if it doesn't exist
 //   5. Write to a temporary file in the same shard directory
 //   6. fsync() the temporary file to ensure data reaches disk
 //   7. rename() the temp file to the final path (atomic on POSIX)
@@ -231,7 +231,7 @@ int object_write(ObjectType type, const void *data, size_t len, ObjectID *id_out
     char final_path[512];
     object_path(id_out, final_path, sizeof(final_path));
 
-    char tmp_template[512];
+    char tmp_template[600];
     snprintf(tmp_template, sizeof(tmp_template), "%s/.tmpXXXXXX", shard_dir);
     int fd = mkstemp(tmp_template);
     if (fd < 0) {

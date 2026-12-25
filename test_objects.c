@@ -1,10 +1,10 @@
 // test_objects.c — Phase 1 test program
 //
 // Compile and run:
-//   gcc -Wall -Wextra -O2 -o test_objects test_objects.c object.c -lcrypto
+//   gcc -Wall -Wextra -O2 -o test_objects test_objects.c object.c
 //   ./test_objects
 
-#include "pes.h"
+#include "minigit.h"
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
@@ -17,7 +17,7 @@ int object_exists(const ObjectID *id);
 void object_path(const ObjectID *id, char *path_out, size_t path_size);
 
 void test_blob_storage(void) {
-    const char *content = "Hello, PES-VCS!\n";
+    const char *content = "Hello, minigit!\n";
     ObjectID id;
 
     int rc = object_write(OBJ_BLOB, content, strlen(content), &id);
@@ -85,8 +85,8 @@ void test_integrity(void) {
 int main(void) {
     // Clean slate
     int rc __attribute__((unused));
-    rc = system("rm -rf .pes");
-    rc = system("mkdir -p .pes/objects .pes/refs/heads");
+    rc = system("rm -rf .minigit");
+    rc = system("mkdir -p .minigit/objects .minigit/refs/heads");
 
     test_blob_storage();
     test_deduplication();

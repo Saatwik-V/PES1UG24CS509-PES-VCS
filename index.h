@@ -1,13 +1,13 @@
 // index.h — Staging area (index) interface
 //
-// The index is a text file (.pes/index) that tracks which files are
+// The index is a text file (.minigit/index) that tracks which files are
 // staged for the next commit. It maps file paths to their blob hashes
 // and stores metadata for fast change detection.
 
 #ifndef INDEX_H
 #define INDEX_H
 
-#include "pes.h"
+#include "minigit.h"
 
 #define MAX_INDEX_ENTRIES 10000
 
@@ -24,11 +24,11 @@ typedef struct {
     int count;
 } Index;
 
-// Load the index from .pes/index into memory.
+// Load the index from .minigit/index into memory.
 // If the file does not exist (no files staged yet), initializes an empty index.
 int index_load(Index *index);
 
-// Save the index to .pes/index using atomic write (temp file + rename).
+// Save the index to .minigit/index using atomic write (temp file + rename).
 int index_save(const Index *index);
 
 // Stage a file: read its contents, write as a blob, update/add index entry.

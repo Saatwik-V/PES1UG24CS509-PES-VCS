@@ -1,6 +1,6 @@
 // index.c — Staging area implementation
 //
-// Text format of .pes/index (one entry per line, sorted by path):
+// Text format of .minigit/index (one entry per line, sorted by path):
 //
 //   <mode-octal> <64-char-hex-hash> <mtime-seconds> <size> <path>
 //
@@ -102,8 +102,8 @@ int index_status(const Index *index) {
         while ((ent = readdir(dir)) != NULL) {
             // Skip hidden directories, parent directories, and build artifacts
             if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0) continue;
-            if (strcmp(ent->d_name, ".pes") == 0) continue;
-            if (strcmp(ent->d_name, "pes") == 0) continue; // compiled executable
+            if (strcmp(ent->d_name, ".minigit") == 0) continue;
+            if (strcmp(ent->d_name, "minigit") == 0) continue; // compiled executable
             if (strstr(ent->d_name, ".o") != NULL) continue; // object files
 
             // Check if file is tracked in the index
@@ -134,7 +134,7 @@ int index_status(const Index *index) {
 
 // ─── TODO: Implement these ───────────────────────────────────────────────────
 
-// Load the index from .pes/index.
+// Load the index from .minigit/index.
 //
 // HINTS - Useful functions:
 //   - fopen (with "r"), fscanf, fclose : reading the text file line by line
@@ -147,7 +147,7 @@ int index_load(Index *index) {
     if (!index) return -1;
     index->count = 0;
 
-    FILE *f = fopen(".pes/index", "r");
+    FILE *f = fopen(".minigit/index", "r");
     if (!f) return 0;  // File doesn't exist yet — empty index is OK
 
     while (index->count < MAX_INDEX_ENTRIES) {
@@ -186,7 +186,7 @@ int index_load(Index *index) {
     return 0;
 }
 
-// Save the index to .pes/index atomically.
+// Save the index to .minigit/index atomically.
 //
 // HINTS - Useful functions and syscalls:
 //   - qsort                            : sorting the entries array by path
@@ -202,8 +202,8 @@ int index_save(const Index *index) {
     // (See Lab Appendix for logical steps)
     if (!index) return -1;
 
-    // Ensure .pes directory exists
-    mkdir(".pes", 0755);
+    // Ensure .minigit directory exists
+    mkdir(".minigit", 0755);
 
     // Create sorted copy of entries (only what we write, not the whole 5MB struct!)
     IndexEntry *sorted_entries = malloc(index->count * sizeof(IndexEntry));
@@ -214,7 +214,7 @@ int index_save(const Index *index) {
         qsort(sorted_entries, index->count, sizeof(IndexEntry), compare_index);
     }
 
-    FILE *f = fopen(".pes/index.tmp", "w");
+    FILE *f = fopen(".minigit/index.tmp", "w");
     if (!f) {
         free(sorted_entries);
         return -1;
@@ -239,24 +239,24 @@ int index_save(const Index *index) {
 
     if (fflush(f) != 0) {
         fclose(f);
-        unlink(".pes/index.tmp");
+        unlink(".minigit/index.tmp");
         free(sorted_entries);
         return -1;
     }
     if (fsync(fileno(f)) != 0) {
         fclose(f);
-        unlink(".pes/index.tmp");
+        unlink(".minigit/index.tmp");
         free(sorted_entries);
         return -1;
     }
     if (fclose(f) != 0) {
-        unlink(".pes/index.tmp");
+        unlink(".minigit/index.tmp");
         free(sorted_entries);
         return -1;
     }
 
-    if (rename(".pes/index.tmp", ".pes/index") != 0) {
-        unlink(".pes/index.tmp");
+    if (rename(".minigit/index.tmp", ".minigit/index") != 0) {
+        unlink(".minigit/index.tmp");
         free(sorted_entries);
         return -1;
     }

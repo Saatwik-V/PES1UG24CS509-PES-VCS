@@ -134,9 +134,9 @@ int head_read(ObjectID *id_out) {
     fclose(f);
     line[strcspn(line, "\r\n")] = '\0'; // strip newline
 
-    char ref_path[512];
+    char ref_path[1100];
     if (strncmp(line, "ref: ", 5) == 0) {
-        snprintf(ref_path, sizeof(ref_path), "%s/%s", PES_DIR, line + 5);
+        snprintf(ref_path, sizeof(ref_path), "%s/%s", MG_DIR, line + 5);
         f = fopen(ref_path, "r");
         if (!f) return -1; // Branch exists but has no commits yet
         if (!fgets(line, sizeof(line), f)) { fclose(f); return -1; }
@@ -155,14 +155,14 @@ int head_update(const ObjectID *new_commit) {
     fclose(f);
     line[strcspn(line, "\r\n")] = '\0';
 
-    char target_path[520];
+    char target_path[1100];
     if (strncmp(line, "ref: ", 5) == 0) {
-        snprintf(target_path, sizeof(target_path), "%s/%s", PES_DIR, line + 5);
+        snprintf(target_path, sizeof(target_path), "%s/%s", MG_DIR, line + 5);
     } else {
         snprintf(target_path, sizeof(target_path), "%s", HEAD_FILE); // Detached HEAD
     }
 
-    char tmp_path[528];
+    char tmp_path[1200];
     snprintf(tmp_path, sizeof(tmp_path), "%s.tmp", target_path);
     
     f = fopen(tmp_path, "w");
@@ -186,7 +186,7 @@ int head_update(const ObjectID *new_commit) {
 // HINTS - Useful functions to call:
 //   - tree_from_index   : writes the directory tree and gets the root hash
 //   - head_read         : gets the parent commit hash (if any)
-//   - pes_author        : retrieves the author name string (from pes.h)
+//   - mg_author        : retrieves the author name string (from minigit.h)
 //   - time(NULL)        : gets the current unix timestamp
 //   - commit_serialize  : converts the filled Commit struct to a text buffer
 //   - object_write      : saves the serialized text as OBJ_COMMIT
@@ -215,7 +215,7 @@ int commit_create(const char *message, ObjectID *commit_id_out) {
     }
 
     // 5. Set author
-    const char *author = pes_author();
+    const char *author = mg_author();
     if (!author) author = "unknown";
     strncpy(commit.author, author, sizeof(commit.author) - 1);
     commit.author[sizeof(commit.author) - 1] = '\0';
