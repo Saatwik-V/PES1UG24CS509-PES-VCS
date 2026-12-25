@@ -37,7 +37,8 @@ int ref_name_valid(const char *name) {
 // ─── single refs ─────────────────────────────────────────────────────────────
 
 static void full_path(const char *refpath, char *out, size_t sz) {
-    snprintf(out, sz, "%s/%s", MG_DIR, refpath);
+    int n = snprintf(out, sz, "%s/%s", MG_DIR, refpath);
+    if (n < 0 || (size_t)n >= sz) out[0] = '\0';     // too long: an empty path simply fails to open
 }
 
 int ref_read(const char *refpath, ObjectID *id) {
