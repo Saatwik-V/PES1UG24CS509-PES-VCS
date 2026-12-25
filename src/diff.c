@@ -118,7 +118,10 @@ void diff_lines(const Lines *a, const Lines *b, DiffOp **ops_out, int *nops_out)
     for (int i = 0; i < pre; i++) op_push(&out, OP_EQ, i, i);
 
     OpList rev = {0};
-    int rc = myers_reverse(a->v + pre, N, b->v + pre, M, pre, pre, &rev);
+    // (an empty file has a NULL line array; NULL + 0 is undefined behaviour in C, which clang's
+    // UBSan reports, so only offset a pointer that exists)
+    const Line *amid = a->v ? a->v + pre : NULL, *bmid = b->v ? b->v + pre : NULL;
+    int rc = myers_reverse(amid, N, bmid, M, pre, pre, &rev);
     if (rc == 0) {
         for (int i = rev.n - 1; i >= 0; i--) op_push(&out, rev.ops[i].kind, rev.ops[i].a, rev.ops[i].b);
     } else {

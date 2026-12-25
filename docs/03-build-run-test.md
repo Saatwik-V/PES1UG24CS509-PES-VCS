@@ -6,7 +6,7 @@ What was run where:
 |---|---|
 | Ubuntu 24.04, gcc 13.3 | **Every command below was run** by the author of this change; results are quoted in the README and in `docs/results/`. |
 | Ubuntu 24.04, clang 18.1 | Build and `make test` run. The sanitizer build with clang could not be run here (the sandbox has no clang sanitizer runtime), so it is only exercised by CI. |
-| macOS on Apple Silicon (M4) | **Not run.** There was no Mac available. The code uses only POSIX calls and no OpenSSL, and the CI workflow builds and tests on `macos-14` (Apple Silicon). The macOS steps below are what should work; if one does not, that is a bug to report. |
+| macOS on Apple Silicon (M4) | **Not run.** There was no Mac available. The code uses only POSIX calls and no OpenSSL, and the CI workflow builds and tests on `macos-latest` (Apple Silicon). The macOS steps below are what should work; if one does not, that is a bug to report. |
 
 ## 0. What you need
 

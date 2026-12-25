@@ -146,7 +146,7 @@ Start at [docs/README.md](docs/README.md). In short:
 * Local only: no clone, fetch or push. No rebase, stash, reset, rename detection, annotated tags or config.
 * Not on-disk compatible with Git: object *ids and bytes* match, but objects are stored uncompressed, with no pack files, and the index and refs are simplified. `git` cannot open a `.minigit` directory.
 * Not built for big repositories (one file per object, `status` re-hashes files, diff memory is capped).
-* **macOS has not been run by the author of these changes** (no Mac available); it is configured in CI (`macos-14`, Apple Silicon) and uses only POSIX calls. The GitHub Actions workflow has not been run either; every command in it was run locally on Linux.
+* **macOS has not been run by the author of these changes** (no Mac available); it is configured in CI (`macos-latest`, Apple Silicon) and uses only POSIX calls. The GitHub Actions workflow has not been run either; every command in it was run locally on Linux.
 * The Clang sanitizer build was not run locally (no sanitizer runtime in the build environment); the GCC one was.
 
 ## Project layout

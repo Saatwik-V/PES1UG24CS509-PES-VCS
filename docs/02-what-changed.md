@@ -97,6 +97,13 @@ The big one. Fixes gap-analysis findings 1-9, 11-15 and 19.
 
 * **Files:** `README.md` (rewritten), `docs/README.md`, `docs/01` to `docs/05`, `docs/results/*`, `scripts/bench.sh`, `scripts/record-test-run.sh`, tidy-up of `src/main.c` (leftover build-process comments removed), this file, and the Status column of `docs/00-gap-analysis.md`.
 
+## Found by the first CI run (after the branch was pushed)
+
+Two things only GitHub Actions could show, because they needed a runner I did not have:
+
+1. **Undefined behaviour in `diff_lines` (clang only).** `a->v + pre` adds an offset to a NULL pointer when a file is empty (`NULL + 0`). The C standard calls that undefined behaviour; gcc accepts it, clang's UBSanitizer stops the test with "applying zero offset to null pointer" (`src/diff.c`). The failure was invisible at first because the unit-test harness redirects stderr to `/dev/null` and the sanitizer report goes to stderr; I found it by setting `ASAN_OPTIONS=log_path`/`UBSAN_OPTIONS=log_path`. Fix: only offset a pointer that exists. **Why it matters:** this is exactly why the project runs its tests under two compilers.
+2. **macOS jobs never started.** The runner label `macos-14` was rejected ("configuration is not supported"), so the macOS builds were cancelled, not failed. The workflow now uses `macos-latest`. Whether the code builds and passes on macOS is therefore confirmed only once that job is green in Actions.
+
 ## Where each gap-analysis finding went
 
 See the Status column in [00-gap-analysis.md](00-gap-analysis.md); every finding is marked with the commit that fixed it. Two pieces of evidence were gathered again at the end and saved:
