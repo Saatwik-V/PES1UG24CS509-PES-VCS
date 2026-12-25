@@ -20,6 +20,9 @@ static const Command commands[] = {
     { "status",    cmd_status,    "status [-s]",                       "Show staged, unstaged and untracked files", 1 },
     { "commit",    cmd_commit,    "commit -m <msg> [--allow-empty]",   "Record the staged snapshot", 1 },
     { "log",       cmd_log,       "log [--oneline] [--parents] [--all] [-n N] [<rev>]", "Show history", 1 },
+    { "branch",    cmd_branch,    "branch [-v] | branch <name> [<rev>] | branch -d|-D <name>", "List, create or delete branches", 1 }, /*M2*/
+    { "checkout",  cmd_checkout,  "checkout [-b <new>] <branch|rev>",  "Switch branches or detach HEAD at a commit", 1 }, /*M2*/
+    { "tag",       cmd_tag,       "tag | tag <name> [<rev>] | tag -d <name>", "List, create or delete lightweight tags", 1 }, /*M2*/
     { "cat-file",  cmd_cat_file,  "cat-file -t|-s|-p <object>",        "Inspect an object (type, size, contents)", 1 },
     { "ls-files",  cmd_ls_files,  "ls-files",                          "List files in the index", 1 },
     { "rev-parse", cmd_rev_parse, "rev-parse <rev>",                   "Print the full id a name resolves to", 1 },
@@ -55,7 +58,8 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof commands / sizeof *commands; i++) {
         if (strcmp(commands[i].name, name) != 0) continue;
         if (commands[i].needs_repo && repo_open() != 0) return 1;
-        return commands[i].fn(argc - 2, argv + 2);
+        int rc = commands[i].fn(argc - 2, argv + 2);
+        return rc < 0 ? 1 : rc;                         // library helpers return -1 on error
     }
     fprintf(stderr, "error: unknown command '%s'\n\n", name);
     usage(stderr);
