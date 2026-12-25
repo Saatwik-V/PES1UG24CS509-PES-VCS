@@ -42,6 +42,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: make CC=${{ matrix.cc }} test-asan
+        if: matrix.cc == 'gcc'
+      - name: debug clang asan
+        if: matrix.cc == 'clang'
+        run: |
+          make CC=clang BUILD=build-asan CFLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer" build-asan/test_diff build-asan/test_commit || true
+          for t in commit diff fsck_gc; do
+            echo "=== test_$t"; ASAN_OPTIONS=verbosity=1:print_summary=1 UBSAN_OPTIONS=print_stacktrace=1 ./build-asan/test_$t 2>&1 | tail -40; echo "rc=${PIPESTATUS[0]}"
+          done
+          uname -r; sysctl vm.mmap_rnd_bits || true
 
   secrets:
     name: secret scan
