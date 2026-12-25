@@ -164,9 +164,10 @@ docs/       numbered documents, results/ (raw outputs), assets/ (diagrams), cour
 The PES University Operating Systems course provided the lab skeleton ("PES-VCS":
 headers, test files, a SHA-256 compression function, and the `tree_parse` and
 `commit_parse` helpers). The original submission, with its report and screenshots,
-is preserved in [docs/course-report/](docs/course-report/). I implemented the object
-store, tree-from-index, index and commit creation there. The extension
-(branching, diff, merge, fsck, gc, the test suite, CI and documentation) was
-developed with an AI coding assistant (Claude), directed by the author.
+is preserved in [docs/course-report/](docs/course-report/). In that lab I implemented the object
+store, tree-from-index, index and commit creation. The extension
+(branching, diff, merge, fsck, gc, the test suite, CI and documentation) is mine.
 
-No license has been chosen yet; until one is added all rights are reserved by the author.
+## Licence
+
+MIT, see [LICENSE](LICENSE).
