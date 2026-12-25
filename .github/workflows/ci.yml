@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: build and test (${{ matrix.os }}, ${{ matrix.cc }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14]
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compiler version
+        run: ${{ matrix.cc }} --version
+      - name: Build (warnings are errors)
+        run: make CC=${{ matrix.cc }}
+      - name: Unit, integration and Python tests
+        run: make CC=${{ matrix.cc }} test
+      - name: Install into a temporary prefix and run it
+        run: |
+          make CC=${{ matrix.cc }} install PREFIX="$RUNNER_TEMP/minigit-prefix"
+          "$RUNNER_TEMP/minigit-prefix/bin/minigit" --version
+      - name: Demo transcript runs
+        run: make CC=${{ matrix.cc }} demo > /dev/null
+
+  sanitizers:
+    name: tests under AddressSanitizer and UBSan (${{ matrix.cc }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - run: make CC=${{ matrix.cc }} test-asan
+
+  secrets:
+    name: secret scan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/check-no-secrets.sh

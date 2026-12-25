@@ -62,7 +62,7 @@ install: $(BUILD)/minigit
 	install -m 0755 $(BUILD)/minigit $(DESTDIR)$(PREFIX)/bin/minigit
 
 demo: $(BUILD)/minigit
-	MINIGIT=$(CURDIR)/$(BUILD)/minigit bash scripts/demo.sh
+	@MINIGIT=$(CURDIR)/$(BUILD)/minigit bash scripts/demo.sh
 
 clean:
 	rm -rf build build-asan
