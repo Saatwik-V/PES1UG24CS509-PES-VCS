@@ -141,6 +141,14 @@ eq "mode change is a modification" "$(mg status -s)" " M run.sh"
 chmod +x run.sh
 eq "symlink is stored as a link (dangling ok)" "$(mg cat-file -p "$(mg ls-files -s | awk '$3=="link"{print $2}')")" "plain.txt"
 
+# regression (found by tests/py_vs_git.py): a tracked file replaced by a directory
+# is a deletion plus new files; `add .` used to fail with "not a regular file".
+rm run.sh; mkdir run.sh; printf 'inside\n' > run.sh/inner.txt
+eq "file replaced by a directory shows as deleted" "$(mg status -s | head -1)" " D run.sh"
+check "add . handles a file turned into a directory" mg add .
+eq "index now holds the directory contents" "$(mg ls-files | tr '\n' ' ')" "link run.sh/inner.txt "
+tick; check "commit after file-to-directory change" mg commit -m "file becomes directory"
+
 # ── .minigitignore ──────────────────────────────────────────────────────────
 newrepo
 mkdir build; printf 'o\n' > build/a.o; printf 'src\n' > a.c; printf 'x\n' > debug.log; printf 'keep\n' > keep.log

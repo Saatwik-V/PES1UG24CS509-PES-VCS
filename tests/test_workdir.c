@@ -85,8 +85,8 @@ static void test_state(void) {
     CHECK_INT(workdir_state(e), WD_CLEAN);
     unlink("f.txt");
     CHECK_INT(workdir_state(e), WD_MISSING);
-    mkdir("f.txt", 0755);                    // a directory where a file was tracked
-    CHECK_INT(workdir_state(e), WD_CHANGED);
+    mkdir("f.txt", 0755);                    // a directory where a file was tracked: the file is gone
+    CHECK_INT(workdir_state(e), WD_MISSING);
     rmdir("f.txt");
     t_symlink("elsewhere", "f.txt");           // a symlink where a file was tracked
     CHECK_INT(workdir_state(e), WD_CHANGED);

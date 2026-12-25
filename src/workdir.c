@@ -90,7 +90,7 @@ int workdir_hash(const char *path, ObjectID *id_out, uint32_t *mode_out) {
 
 WdState workdir_state(const IndexEntry *e) {
     struct stat st;
-    if (lstat(e->path, &st) != 0) return WD_MISSING;
+    if (lstat(e->path, &st) != 0 || S_ISDIR(st.st_mode)) return WD_MISSING;   // replaced by a directory = the file is gone
     int is_link = S_ISLNK(st.st_mode);
     if (!is_link && !S_ISREG(st.st_mode)) return WD_CHANGED;
     if ((e->mode == MODE_SYMLINK) != is_link) return WD_CHANGED;

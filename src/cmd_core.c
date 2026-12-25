@@ -57,7 +57,9 @@ int cmd_add(int argc, char **argv) {
             for (int i = 0; i < ix.count; i++) {                       // tracked files below the directory
                 const char *p = ix.entries[i].path;
                 if (rl && !(strncmp(p, rel, rl) == 0 && p[rl] == '/')) continue;
-                if (path_exists_nofollow(p)) pathlist_add(&stage, p); else pathlist_add(&drop, p);
+                struct stat pst;
+                // a tracked file that was replaced by a directory counts as deleted
+                if (lstat(p, &pst) == 0 && !S_ISDIR(pst.st_mode)) pathlist_add(&stage, p); else pathlist_add(&drop, p);
             }
             PathList found;
             if (workdir_scan_dir(&ign, rel, &found) != 0) { rc = 1; break; }

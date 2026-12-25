@@ -232,6 +232,22 @@ static void test_many_entries(void) {
     buf_free(&p);
 }
 
+// found by tests/test_fuzz.c: "040000" parsed fine but serialised as "40000", so one
+// logical tree could have two different byte strings (and hashes). Git rejects it too.
+static void test_noncanonical_mode(void) {
+    uint8_t buf[16 + HASH_SIZE];
+    memcpy(buf, "040000 d", 8);
+    buf[8] = '\0';
+    memset(buf + 9, 0x11, HASH_SIZE);
+    Tree t;
+    CHECK(tree_parse(buf, 9 + HASH_SIZE, &t) != 0);
+    memcpy(buf, "40000 d", 7);
+    buf[7] = '\0';
+    memset(buf + 8, 0x11, HASH_SIZE);
+    CHECK_INT(tree_parse(buf, 8 + HASH_SIZE, &t), 0);
+    tree_free(&t);
+}
+
 int main(void) {
     t_sandbox();
     if (repo_create() != 0) return 2;
@@ -240,5 +256,6 @@ int main(void) {
     test_rejects_malformed();
     test_from_index_and_flatten();
     test_many_entries();
+    test_noncanonical_mode();
     return t_report("test_tree");
 }

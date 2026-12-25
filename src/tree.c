@@ -69,7 +69,7 @@ int tree_parse(const void *data, size_t len, Tree *out) {
     const uint8_t *p = data, *end = p + len;
     while (p < end) {
         const uint8_t *sp = memchr(p, ' ', (size_t)(end - p));
-        if (!sp || sp == p || sp - p > 6) goto bad;
+        if (!sp || sp == p || sp - p > 6 || *p == '0') goto bad;      // no leading zeros: one tree, one byte string, one hash
         uint32_t mode = 0;
         for (const uint8_t *d = p; d < sp; d++) {
             if (*d < '0' || *d > '7') goto bad;
