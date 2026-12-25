@@ -20,14 +20,14 @@ static const Command commands[] = {
     { "status",    cmd_status,    "status [-s]",                       "Show staged, unstaged and untracked files", 1 },
     { "commit",    cmd_commit,    "commit -m <msg> [--allow-empty]",   "Record the staged snapshot", 1 },
     { "log",       cmd_log,       "log [--oneline] [--parents] [--all] [-n N] [<rev>]", "Show history", 1 },
-    { "diff",      cmd_diff,      "diff [--cached] | diff <rev> <rev>", "Show changes as a unified diff", 1 }, /*M3*/
-    { "branch",    cmd_branch,    "branch [-v] | branch <name> [<rev>] | branch -d|-D <name>", "List, create or delete branches", 1 }, /*M2*/
-    { "checkout",  cmd_checkout,  "checkout [-b <new>] <branch|rev>",  "Switch branches or detach HEAD at a commit", 1 }, /*M2*/
-    { "merge",     cmd_merge,     "merge <rev> | merge --abort",       "Join another history into the current branch", 1 }, /*M4*/
-    { "tag",       cmd_tag,       "tag | tag <name> [<rev>] | tag -d <name>", "List, create or delete lightweight tags", 1 }, /*M2*/
+    { "diff",      cmd_diff,      "diff [--cached] | diff <rev> <rev>", "Show changes as a unified diff", 1 },
+    { "branch",    cmd_branch,    "branch [-v] | branch <name> [<rev>] | branch -d|-D <name>", "List, create or delete branches", 1 },
+    { "checkout",  cmd_checkout,  "checkout [-b <new>] <branch|rev>",  "Switch branches or detach HEAD at a commit", 1 },
+    { "merge",     cmd_merge,     "merge <rev> | merge --abort",       "Join another history into the current branch", 1 },
+    { "tag",       cmd_tag,       "tag | tag <name> [<rev>] | tag -d <name>", "List, create or delete lightweight tags", 1 },
     { "cat-file",  cmd_cat_file,  "cat-file -t|-s|-p <object>",        "Inspect an object (type, size, contents)", 1 },
-    { "fsck",      cmd_fsck,      "fsck",                              "Verify every object and ref", 1 }, /*M5*/
-    { "gc",        cmd_gc,        "gc [--dry-run]",                    "Delete unreachable objects", 1 }, /*M5*/
+    { "fsck",      cmd_fsck,      "fsck",                              "Verify every object and ref", 1 },
+    { "gc",        cmd_gc,        "gc [--dry-run]",                    "Delete unreachable objects", 1 },
     { "ls-files",  cmd_ls_files,  "ls-files",                          "List files in the index", 1 },
     { "rev-parse", cmd_rev_parse, "rev-parse <rev>",                   "Print the full id a name resolves to", 1 },
 };
