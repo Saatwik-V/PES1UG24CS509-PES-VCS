@@ -366,9 +366,12 @@ int cmd_log(int argc, char **argv) {
         else if (strcmp(a, "--all") == 0) all = 1;
         else if (strcmp(a, "--no-decorate") == 0) decorate = 0;
         else if (strcmp(a, "--decorate") == 0) decorate = 1;
-        else if (strcmp(a, "-n") == 0 && i + 1 < argc) {
+        else if ((strcmp(a, "-n") == 0 && i + 1 < argc) || (a[0] == '-' && a[1] >= '0' && a[1] <= '9') ||
+                 (strncmp(a, "-n", 2) == 0 && a[2] >= '0' && a[2] <= '9')) {
+            // -n N, -nN and -N all mean "at most N commits"
+            const char *num = strcmp(a, "-n") == 0 ? argv[++i] : (a[1] == 'n' ? a + 2 : a + 1);
             char *end;
-            limit = strtol(argv[++i], &end, 10);
+            limit = strtol(num, &end, 10);
             if (*end || limit < 0) return usage_error("log [--oneline] [--parents] [--all] [-n N] [<rev>]");
         } else if (a[0] == '-') return usage_error("log [--oneline] [--parents] [--all] [-n N] [<rev>]");
         else if (nrevs < 16) revs[nrevs++] = a;

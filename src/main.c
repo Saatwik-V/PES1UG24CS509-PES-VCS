@@ -23,6 +23,7 @@ static const Command commands[] = {
     { "diff",      cmd_diff,      "diff [--cached] | diff <rev> <rev>", "Show changes as a unified diff", 1 }, /*M3*/
     { "branch",    cmd_branch,    "branch [-v] | branch <name> [<rev>] | branch -d|-D <name>", "List, create or delete branches", 1 }, /*M2*/
     { "checkout",  cmd_checkout,  "checkout [-b <new>] <branch|rev>",  "Switch branches or detach HEAD at a commit", 1 }, /*M2*/
+    { "merge",     cmd_merge,     "merge <rev> | merge --abort",       "Join another history into the current branch", 1 }, /*M4*/
     { "tag",       cmd_tag,       "tag | tag <name> [<rev>] | tag -d <name>", "List, create or delete lightweight tags", 1 }, /*M2*/
     { "cat-file",  cmd_cat_file,  "cat-file -t|-s|-p <object>",        "Inspect an object (type, size, contents)", 1 },
     { "ls-files",  cmd_ls_files,  "ls-files",                          "List files in the index", 1 },
