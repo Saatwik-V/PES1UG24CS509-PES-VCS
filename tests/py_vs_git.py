@@ -194,7 +194,7 @@ def case_collision(p, q):
     return False
 
 
-def random_spec(rng):
+def random_spec(rng, avoid=()):
     spec = {}
     for _ in range(rng.randint(1, 14)):
         d = rng.choice([""] + DIRS)
@@ -203,8 +203,9 @@ def random_spec(rng):
         # a path may not be both a file and a directory prefix of another path
         if any(p.startswith(path + "/") or path.startswith(p + "/") for p in spec):
             continue
-        if not CASE_SENSITIVE_FS and any(case_collision(p, path) for p in spec):
-            continue  # 'Lib/z' and 'lib/z' are the same file on macOS (APFS) and Windows
+        if not CASE_SENSITIVE_FS and any(case_collision(p, path) for p in list(spec) + list(avoid)):
+            continue  # 'Lib/z' and 'lib/z' are one file on macOS (APFS); git also keeps the old
+            # spelling there (core.ignorecase), so names from earlier commits count too
         kind = rng.random()
         if kind < 0.1:
             spec[path] = ("l", rng.choice(["target", "../up", "d/e"]))
@@ -242,8 +243,10 @@ def test_object_ids(rng, base):
         d = os.path.join(base, "obj%d" % r)
         a, b = new_pair(d)
         spec = {}
+        used = []
         for c in range(rng.randint(1, 4)):
-            new = random_spec(rng)
+            new = random_spec(rng, used)
+            used.extend(new)
             # remove files not in the new spec (so deletions are tested), then write
             for p in list(spec):
                 if p not in new:
