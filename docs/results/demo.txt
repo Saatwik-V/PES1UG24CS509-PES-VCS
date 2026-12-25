@@ -1,0 +1,236 @@
+
+# 1. Create a repository and make a first commit
+
+$ minigit init
+Initialized empty minigit repository in /tmp/demo/.minigit/
+
+$ minigit status
+On branch main
+
+No commits yet
+
+Untracked files:
+        .minigitignore
+        notes.txt
+        src/main.c
+
+nothing added to commit but untracked files present (use "minigit add" to track)
+
+$ minigit add .
+
+$ minigit commit -m "first commit"
+[main (root-commit) 83cc902] first commit
+
+$ minigit status
+On branch main
+
+nothing to commit, working tree clean
+
+# build/ stays out because .minigitignore lists it
+
+# 2. Look inside: every object is a file named after its SHA-256
+
+$ minigit cat-file -t HEAD
+commit
+
+$ minigit cat-file -p HEAD
+tree 0eadfb2e778eeb32b79132ac3fcdda6c1f7ade7c6364fa33a3fffafbfe3121b6
+author Demo User <demo@example.org> 1700007200 +0000
+committer Demo User <demo@example.org> 1700007200 +0000
+
+first commit
+
+$ minigit cat-file -p 0eadfb2e778eeb32b79132ac3fcdda6c1f7ade7c6364fa33a3fffafbfe3121b6
+100644 blob e47e97bc4d1327309fa5acc8d3ac56aab74a4934e08b79317e5f808dcc4d9903	.minigitignore
+100644 blob 6cb18bae07e543a85b09fb653c3b2712aeb5731b75374fd68e88f380132677a6	notes.txt
+040000 tree 22b1f987b4be1a543d21d345e65325f5ccafa93fd28fda0b1c07dd62f38051bd	src
+
+# 3. Branch, change, diff, commit
+
+$ minigit checkout -b feature
+Switched to a new branch 'feature'
+
+$ minigit diff
+diff --git a/notes.txt b/notes.txt
+index 6cb18ba..999d8a7 100644
+--- a/notes.txt
++++ b/notes.txt
+@@ -1,3 +1,4 @@
+ line one
+ line two
+ line three
++line four (feature)
+
+$ minigit add notes.txt
+
+$ minigit commit -m "feature: add line four"
+[feature b938854] feature: add line four
+
+# 4. Meanwhile main edits a different part of the same file
+
+$ minigit checkout main
+Switched to branch 'main'
+
+$ minigit add notes.txt
+
+$ minigit commit -m "main: edit line two"
+[main 98cafa2] main: edit line two
+
+$ minigit add other.txt
+
+$ minigit commit -m "main: add other.txt"
+[main b12f6f6] main: add other.txt
+
+# 5. Merge: the edits do not overlap, so minigit combines them by itself
+
+$ minigit merge feature
+Merge made by the three-way strategy: [e462625] Merge branch 'feature'
+(exit status 0)
+
+$ minigit status
+On branch main
+
+nothing to commit, working tree clean
+
+$ cat notes.txt
+line one
+line two, edited on main
+line three
+line four (feature)
+
+$ minigit log --oneline --all
+e462625 (HEAD -> main) Merge branch 'feature'
+b12f6f6 main: add other.txt
+98cafa2 main: edit line two
+b938854 (feature) feature: add line four
+83cc902 first commit
+
+# 6. A conflicting merge: both sides change line one
+
+$ minigit checkout -b left
+Switched to a new branch 'left'
+
+$ minigit add notes.txt
+
+$ minigit commit -m "left: change line one"
+[left 024f4c8] left: change line one
+
+$ minigit checkout main
+Switched to branch 'main'
+
+$ minigit add notes.txt
+
+$ minigit commit -m "main: change line one"
+[main 923c63b] main: change line one
+
+$ minigit merge left
+CONFLICT (content): Merge conflict in notes.txt
+Automatic merge failed; fix the conflicts, 'minigit add' each file, then 'minigit commit'.
+(Or give up with 'minigit merge --abort'.)
+(exit status 1)
+
+$ cat notes.txt
+<<<<<<< HEAD
+MAIN
+=======
+LEFT
+>>>>>>> left
+line two, edited on main
+line three
+line four (feature)
+
+$ minigit status
+On branch main
+
+You are in the middle of a merge (1 unresolved conflict: fix the files, then 'minigit add' them).
+
+Changes not staged for commit:
+        modified:  notes.txt
+
+no changes added to commit (use "minigit add")
+
+$ minigit commit -m "refused while the conflict is unresolved"
+error: you have unresolved merge conflicts:
+    notes.txt
+Fix them, run 'minigit add <file>' for each, then commit again.
+(exit status 1)
+
+# fix the file by hand (keep both words), mark it resolved with add, then commit
+
+$ minigit add notes.txt
+
+$ minigit commit -m "Merge left into main"
+[main 4bf2ea3] Merge left into main
+
+$ minigit log --oneline --parents -n 3
+4bf2ea3 923c63b 024f4c8 (HEAD -> main) Merge left into main
+923c63b e462625 main: change line one
+024f4c8 e462625 (left) left: change line one
+
+# 7. Giving up on a merge: --abort restores everything
+
+$ minigit checkout -b right
+Switched to a new branch 'right'
+
+$ minigit add notes.txt
+
+$ minigit commit -m "right: change line one"
+[right 310bcdf] right: change line one
+
+$ minigit checkout main
+Switched to branch 'main'
+
+$ minigit add notes.txt
+
+$ minigit commit -m "main: change line one again"
+[main edec627] main: change line one again
+
+$ minigit merge right
+CONFLICT (content): Merge conflict in notes.txt
+Automatic merge failed; fix the conflicts, 'minigit add' each file, then 'minigit commit'.
+(Or give up with 'minigit merge --abort'.)
+(exit status 1)
+
+$ minigit merge --abort
+Merge aborted; working tree restored to HEAD.
+
+$ minigit status
+On branch main
+
+nothing to commit, working tree clean
+
+$ cat notes.txt
+MAIN again
+line two, edited on main
+line three
+line four (feature)
+
+# 8. Tags and a safety check
+
+$ minigit tag v1.0
+
+$ minigit tag
+v1.0
+
+$ minigit fsck
+checked 33 objects: 0 errors, 0 dangling
+
+# 9. Garbage collection: delete a branch, then collect what nothing points to
+
+$ minigit branch -D right
+Deleted branch right (was 310bcdf).
+
+$ minigit gc --dry-run
+would remove ac33fb2b245d5336ff7a74868fa1d071fd26185c5e6a072846aa639f08bee2d7
+would remove 2d4ec9a36b820c227a2478bcfa38a1db35a768ec49749b0569c23309ce7981a3
+would remove 310bcdfe98471b12194468f156b73cb6374efebeb9e67a23e48a651889a9b8d5
+Would remove 3 unreachable objects (559 bytes); 30 reachable objects kept.
+
+$ minigit gc
+removed ac33fb2b245d5336ff7a74868fa1d071fd26185c5e6a072846aa639f08bee2d7
+removed 2d4ec9a36b820c227a2478bcfa38a1db35a768ec49749b0569c23309ce7981a3
+removed 310bcdfe98471b12194468f156b73cb6374efebeb9e67a23e48a651889a9b8d5
+Removed 3 unreachable objects (559 bytes); 30 reachable objects kept.
+
+$ minigit fsck
+checked 30 objects: 0 errors, 0 dangling

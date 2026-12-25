@@ -1,0 +1,8 @@
+# Recorded on Ubuntu 24.04, clang 18.1, original code at commit a0f2709 (git worktree at /tmp/orig).
+$ clang -O2 -Wall -Wextra -o pes *.c (without -lcrypto; the original linked it but never used it)
+Initialized empty PES repository in .pes/
+ulimit -s: 8192
+/bin/bash: line 1: 25344 Segmentation fault      /tmp/orig/pes add a.txt
+exit status with default 8MB stack: 139
+ulimit -s: 65536
+exit status with 64MB stack: 0

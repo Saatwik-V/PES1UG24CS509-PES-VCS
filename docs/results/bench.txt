@@ -1,0 +1,18 @@
+# minigit benchmark
+# date:     2026-12-25T17:51:32Z
+# machine:  Linux 6.18.44-fc-v5705 x86_64, 2 cpus
+# compiler: cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# binary:   minigit 1.0.0
+
+add 2000 files (40 dirs)                          1.710 s
+commit (build 41 trees, write commit)             0.048 s
+status, nothing changed (re-hash 2000)            0.030 s
+status, one file changed                          0.030 s
+300 x (add + commit)                              4.784 s
+log --oneline over 302 commits                    0.018 s
+rev-parse HEAD~250                                0.018 s
+fsck (all objects)                                0.050 s
+diff of a 20000-line file, 400 lines changed      0.043 s
+merge (2 histories, 20000-line file changed)      0.058 s
+checkout of a commit 300 back (rewrite tree)      0.031 s
+gc (nothing to remove)                            0.044 s

@@ -1,210 +1,172 @@
 <picture>
   <source media="(max-width: 640px)" srcset="docs/assets/banner-phone.svg">
-  <img src="docs/assets/banner.svg" width="100%" alt="PES-VCS: a small Git-style version control system written in C">
+  <img src="docs/assets/banner.svg" width="100%" alt="minigit: a small Git-style version control system written in C">
 </picture>
 
 <p align="center">
 <br>
-<b>Course project</b> &nbsp;·&nbsp; Operating Systems, PES University &nbsp;·&nbsp; <a href="report.pdf">PDF report</a>
+<b>Born in an OS course</b> &nbsp;·&nbsp; PES University &nbsp;·&nbsp; extended into a tested, documented tool &nbsp;·&nbsp; <a href="docs/README.md">Read the docs</a>
 </p>
 
-## At a glance
+## What it is
 
-PES-VCS stores files the way Git does: every blob, directory and commit is an object named by its SHA-256 hash. I implemented object storage, trees, the staging index and commits in C, with unit tests for objects and trees and an integration test script.
+minigit is a version control system in about 5,000 lines of C with no dependencies.
+It keeps history the way Git does: every file, directory and commit is an object
+named by the SHA-256 of its content, branches are small files pointing at commits,
+and history is a graph. It started as the object store, index and commit code of
+a PES University OS lab ("PES-VCS") and was then rebuilt and extended: real
+`status`, branches, checkout, diff, three-way merge, fsck and gc, with a test
+suite that compares it against real Git.
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/assets/flow-phone.svg">
   <img src="docs/assets/flow.svg" width="100%" alt="Objects, trees, index, commit, then log and refs">
 </picture>
 
-The report below is the course submission: a checklist, screenshot evidence for each phase, and written answers on how branches, checkouts and garbage collection work.
+## What it can do
 
----
+| | |
+|---|---|
+| **Record history** | `init`, `add`, `commit`, `status`, `log` (`--oneline --parents --all -n`), `.minigitignore` |
+| **Look inside** | `cat-file`, `ls-files`, `rev-parse` (understands `HEAD~2`, `main^2`, unique hash prefixes), `diff` (working tree, `--cached`, or two commits) |
+| **Branch** | `branch`, `tag`, `checkout` (branches, commits, detached HEAD) that refuses to overwrite your uncommitted work |
+| **Combine** | `merge`: fast-forward or true three-way merge, conflict markers, resolve with `add`, `commit`, or `merge --abort` |
+| **Keep it healthy** | `fsck` verifies every object, link and ref; `gc` deletes unreachable objects (mark and sweep, `--dry-run`) |
 
-# PES-VCS Submission Checklist and Report
+Object bytes match Git's SHA-256 format, so the same content gives the same commit
+id in minigit and in `git init --object-format=sha256` (tested, see below).
 
-This README is rewritten as a submission-focused report with direct evidence links and complete answers for Phase 5 and Phase 6.
+## Quick start
 
-## 1. Submission Checklist
+Needs a C compiler, `make` and `python3` (for two tests). No OpenSSL, no Homebrew packages.
 
-- [x] Repository contains required source files (`object.c`, `tree.c`, `index.c`, `commit.c`, headers, tests, `Makefile`)
-- [x] Screenshot evidence is available for Phases 1 to 5
-- [x] Phase 5 analysis questions answered
-- [x] Phase 6 analysis questions answered
-- [x] PDF report generated at repository root: `report.pdf`
+```bash
+git clone https://github.com/Saatwik-V/minigit-c.git && cd minigit-c
+make                      # builds build/minigit with -Wall -Wextra -Wpedantic -Werror
+make test                 # unit + integration + Python tests
+make demo                 # a scripted tour (the saved output is docs/results/demo.txt)
+make install PREFIX=$HOME/.local
+```
 
-## 2. Screenshot Evidence (Inline Preview)
+Then, in any folder:
 
-### Phase 1
-1A: `./test_objects` output showing tests passing.
+```console
+$ minigit init
+$ echo hello > a.txt && minigit add a.txt && minigit commit -m "first"
+$ minigit checkout -b feature        # work on a branch
+$ minigit diff                       # see changes
+$ minigit checkout main && minigit merge feature
+$ minigit log --oneline --all
+```
 
-![Phase 1A - test_objects output](screenshots/phase1_1.png)
+Step-by-step instructions for Ubuntu and for macOS (Apple Silicon), including how to
+run single tests and the sanitizer build: [docs/03-build-run-test.md](docs/03-build-run-test.md).
 
-1B: `.pes/objects` sharded storage evidence.
+<details>
+<summary>A real session: a merge conflict, resolved (from <code>docs/results/demo.txt</code>)</summary>
 
-![Phase 1B - objects directory](screenshots/phase1_2.png)
+```console
+$ minigit merge left
+CONFLICT (content): Merge conflict in notes.txt
+Automatic merge failed; fix the conflicts, 'minigit add' each file, then 'minigit commit'.
+(Or give up with 'minigit merge --abort'.)
+(exit status 1)
 
-### Phase 2
-2A: `./test_tree` output showing tests passing.
+$ cat notes.txt
+<<<<<<< HEAD
+MAIN
+=======
+LEFT
+>>>>>>> left
+line two, edited on main
+...
+$ minigit commit -m "refused while the conflict is unresolved"
+error: you have unresolved merge conflicts:
+    notes.txt
+Fix them, run 'minigit add <file>' for each, then commit again.
+(exit status 1)
+```
 
-![Phase 2A - test_tree output](screenshots/phase2_1.png)
+</details>
 
-2B: Raw tree/object bytes (`xxd`) evidence.
+## How it is tested
 
-![Phase 2B - xxd output](screenshots/phase2_2.png)
+The tests are the main quality claim of this project. Five layers, each catching what the others cannot:
 
-### Phase 3
-3A: `pes init` -> `pes add` -> `pes status` sequence.
+| Layer | What | Command |
+|---|---|---|
+| Unit tests | 13 C programs, one per module, including malformed and hostile input | `make test-unit` |
+| Integration tests | 5 shell scripts drive the real binary: exit codes, messages, a full branch/merge/gc story | `make test-integration` |
+| Differential test | same content in minigit and in **real Git** (SHA-256 mode): object ids, diffs, merged trees and conflict output must be identical | `tests/py_vs_git.py` |
+| Fuzzing | seeded random round-trips and mutated bytes for every parser; random command sequences checked against a model | `tests/test_fuzz.c`, `tests/py_model_fuzz.py` |
+| Sanitizers | the whole suite under AddressSanitizer and UBSan, with leak checking | `make test-asan` |
 
-![Phase 3A - status output](screenshots/phase3_1.png)
+Plus `python3 scripts/mutation-check.py`, which breaks the code on purpose in 16
+ways and checks that the tests notice.
 
-3B: `.pes/index` text-format staging data.
+### Measured results
 
-![Phase 3B - index file](screenshots/phase3_2.png)
+Everything below was run on Ubuntu 24.04 (x86-64, gcc 13.3 and clang 18.1, git 2.43);
+the raw output is in [docs/results/](docs/results/). macOS (Apple Silicon) is tested by GitHub Actions on every push, not on a laptop by hand (see Limitations).
 
-### Phase 4
-4A: `pes log` output showing commit history.
+| Check | Result |
+|---|---|
+| `make test` (gcc and clang) | 68,156 unit + 359 integration + 5,418 Python checks, 0 failed |
+| `make test-asan` (gcc) | same suite under ASan + UBSan: 0 failed, no sanitizer report |
+| Differential test vs git 2.43 | 1,295 comparisons, 0 differences (also seeds 1-5 and 99) |
+| Mutation check | 16 of 16 injected bugs caught |
+| Builds | warning-free at `-O0 -O1 -O2 -O3 -Os` with gcc and clang |
 
-![Phase 4A - log output](screenshots/phase4_1.png)
+Bugs found by the new tests and tools, in the original code and in the new code: heap over-read in
+`commit_parse` (ASan), overflow past 1,024 files in a directory, a 5.6 MB struct
+on the stack that segfaults under `clang -O2` ([evidence](docs/results/original-stack-overflow.txt)),
+a tree parser accepting a mode that gives one tree two ids (fuzzer), `add .` failing
+when a file became a directory (differential test), a leak in merge (LeakSanitizer).
+Full list: [docs/00-gap-analysis.md](docs/00-gap-analysis.md).
 
-4B: `.pes` file growth / stored objects evidence.
+Timings on a 2-CPU VM ([docs/results/bench.txt](docs/results/bench.txt)): `status` over
+2,000 files 0.03 s; diff of a 20,000-line file with 400 changes 0.05 s; `log` over
+302 commits 0.02 s. Adding 2,000 files takes 1.7 s because every object is `fsync`ed
+for crash safety (a deliberate trade-off, see [design decisions](docs/04-design-decisions.md)).
 
-![Phase 4B - .pes files](screenshots/phase4_2.png)
+## Documentation
 
-4C: Branch reference and `HEAD` pointer evidence.
+Start at [docs/README.md](docs/README.md). In short:
 
-![Phase 4C - refs and HEAD](screenshots/phase4_3.png)
+| Read | To learn |
+|---|---|
+| [docs/01-overview-and-architecture.md](docs/01-overview-and-architecture.md) | how Git works inside, and how minigit implements it (with diagrams) |
+| [docs/02-what-changed.md](docs/02-what-changed.md) | every change, why, and the commit hashes |
+| [docs/03-build-run-test.md](docs/03-build-run-test.md) | build, run and test, step by step |
+| [docs/04-design-decisions.md](docs/04-design-decisions.md) | trade-offs, alternatives, limitations |
+| [docs/05-interview-guide.md](docs/05-interview-guide.md) | pitches, 30 questions with answers, glossary |
 
-### Phase 5
-5A: Integration test evidence.
+## Limitations
 
-![Phase 5A - integration test output](screenshots/phase5_1.png)
+* Local only: no clone, fetch or push. No rebase, stash, reset, rename detection, annotated tags or config.
+* Not on-disk compatible with Git: object *ids and bytes* match, but objects are stored uncompressed, with no pack files, and the index and refs are simplified. `git` cannot open a `.minigit` directory.
+* Not built for big repositories (one file per object, `status` re-hashes files, diff memory is capped).
+* **macOS is tested by GitHub Actions, not by hand.** The CI workflow builds and runs the whole suite on `macos-latest` (Apple Silicon) with gcc and clang, and it is green. Nobody has yet run it on a physical Mac, so if a step in the docs fails on yours, that is a bug worth reporting. The first CI run found three real macOS problems, now fixed (see `docs/02-what-changed.md`).
+* The Clang sanitizer build was not run locally (no sanitizer runtime in the build environment); the GCC one was.
 
-## 3. Phase 5 Questions and Answers
+## Project layout
 
-### Q5.1
-**Question:** A branch in Git is just a file in `.git/refs/heads/` containing a commit hash. Creating a branch is creating a file. Given this, how would you implement `pes checkout <branch>` - what files need to change in `.pes/`, and what must happen to the working directory? What makes this operation complex?
+```
+src/        the library (object, tree, index, commit, refs, diff, merge, gc, ...) and the commands (cmd_*.c, main.c)
+tests/      test_*.c (unit), it_*.sh (integration), py_*.py (differential + model fuzz), lib.sh, testlib.h
+scripts/    demo.sh, bench.sh, mutation-check.py, check-no-secrets.sh, record-test-run.sh
+docs/       numbered documents, results/ (raw outputs), assets/ (diagrams), course-report/ (the original lab submission)
+.github/    CI workflow
+```
 
-**Answer:**
-To implement `pes checkout <branch>` in PES-VCS:
+## Credits
 
-1. Resolve branch target:
-   - Read `.pes/refs/heads/<branch>` to get the target commit hash.
-   - If branch does not exist, fail with an error.
+The PES University Operating Systems course provided the lab skeleton ("PES-VCS":
+headers, test files, a SHA-256 compression function, and the `tree_parse` and
+`commit_parse` helpers). The original submission, with its report and screenshots,
+is preserved in [docs/course-report/](docs/course-report/). I implemented the object
+store, tree-from-index, index and commit creation there. The extension
+(branching, diff, merge, fsck, gc, the test suite, CI and documentation) was
+developed with an AI coding assistant (Claude), directed by the author.
 
-2. Update pointer metadata in `.pes/`:
-   - Rewrite `.pes/HEAD` as `ref: refs/heads/<branch>` (for normal branch checkout).
-   - Keep `.pes/refs/heads/<branch>` unchanged during checkout; only `HEAD` changes here.
-
-3. Materialize the target commit snapshot into working directory:
-   - Read target commit object, then target tree hash.
-   - Recursively traverse tree objects.
-   - For each blob entry, write file bytes to working directory path and set executable bit from mode.
-   - For entries missing in target tree but present in current tracked state, delete those files.
-   - Create/remove directories to exactly match the tree.
-
-4. Rebuild index to match checked-out tree:
-   - Replace `.pes/index` entries so index becomes a clean mirror of checked-out commit tree.
-
-Why this is complex:
-- Checkout is not only pointer switching; it is a full filesystem transformation.
-- It must avoid data loss when local uncommitted edits overlap files changed by target branch.
-- It requires recursive tree diff/apply logic and careful file ordering (delete/overwrite/create) for correctness.
-
-### Q5.2
-**Question:** When switching branches, the working directory must be updated to match the target branch's tree. If the user has uncommitted changes to a tracked file, and that file differs between branches, checkout must refuse. Describe how you would detect this "dirty working directory" conflict using only the index and the object store.
-
-**Answer:**
-A practical conflict-detection algorithm:
-
-1. Build `HEAD_tracked_set` from current `HEAD` commit tree (path -> blob hash, mode).
-2. Build `TARGET_tracked_set` from target branch commit tree (path -> blob hash, mode).
-3. Build `INDEX_set` from `.pes/index` (path -> staged blob hash, mode, mtime, size).
-4. For each path in `HEAD_tracked_set`:
-   - Determine whether file is locally dirty:
-     - If missing in working directory, mark dirty (possible deletion).
-     - Else compare working file metadata (`mtime`, `size`) with index entry.
-     - If metadata differs, optionally re-hash file and compare with index blob hash for exact check.
-   - Determine whether branch switch would modify that path:
-     - Path missing in target OR target blob hash/mode differs from current HEAD blob hash/mode.
-   - If both are true, abort checkout with conflict message.
-
-This catches exactly the unsafe case: local edits on a path that checkout would overwrite/delete.
-
-### Q5.3
-**Question:** "Detached HEAD" means HEAD contains a commit hash directly instead of a branch reference. What happens if you make commits in this state? How could a user recover those commits?
-
-**Answer:**
-In detached HEAD state:
-
-- New commits are created normally, but no branch ref advances to point at them.
-- `HEAD` moves commit-to-commit directly, forming a temporary history chain.
-- If user later checks out a normal branch, these detached commits may become unreachable from branch refs.
-
-Recovery methods:
-
-1. Immediate recovery (best): create a branch at current detached commit.
-   - Example concept: create `.pes/refs/heads/recover` containing current commit hash.
-   - Then set `.pes/HEAD` to `ref: refs/heads/recover`.
-
-2. Delayed recovery: if hash is known from logs/output, create a new branch file pointing to that hash.
-
-Main idea: make at least one branch/reference point to those commits before garbage collection, so they stay reachable.
-
-## 4. Phase 6 Questions and Answers
-
-### Q6.1
-**Question:** Over time, the object store accumulates unreachable objects - blobs, trees, or commits that no branch points to (directly or transitively). Describe an algorithm to find and delete these objects. What data structure would you use to track "reachable" hashes efficiently? For a repository with 100,000 commits and 50 branches, estimate how many objects you'd need to visit.
-
-**Answer:**
-Algorithm (mark-and-sweep):
-
-1. Mark phase - find reachable objects:
-   - Initialize a queue/stack with all branch tip commits from `.pes/refs/heads/*`.
-   - Use a hash set `reachable` keyed by 32-byte object ID (or 64-char hex string).
-   - DFS/BFS traversal:
-     - If object already in `reachable`, skip.
-     - Else add it and read object type.
-     - For commit: enqueue its tree and parent (if present).
-     - For tree: enqueue all child entry hashes (blob/tree).
-     - For blob: no children.
-
-2. Sweep phase - delete unreachable objects:
-   - Iterate over every object file in `.pes/objects/*/*`.
-   - Reconstruct object ID from path.
-   - If ID not in `reachable`, delete object file.
-
-Data structure choice:
-- Hash set provides expected O(1) membership for large object graphs.
-- Queue/stack for traversal frontier.
-
-Scale estimate:
-- 100,000 commits with one parent each means up to about 100,000 unique commit nodes to visit (often fewer due to shared history among branches).
-- Trees/blobs dominate count. If average commit introduces around 1 new tree and a few new blobs, total reachable objects can be several hundred thousand to over a million depending on churn.
-- So GC traversal should be designed for roughly O(number of reachable objects + total objects on disk).
-
-### Q6.2
-**Question:** Why is it dangerous to run garbage collection concurrently with a commit operation? Describe a race condition where GC could delete an object that a concurrent commit is about to reference. How does Git's real GC avoid this?
-
-**Answer:**
-Danger comes from non-atomic multi-step commit creation:
-
-1. Commit process writes new blob/tree/commit objects.
-2. Only at the end does it update a branch ref to make new commit reachable.
-
-Race example:
-- Commit writer creates new tree object T and commit object C.
-- Before ref update (`refs/heads/main -> C`) happens, GC scans refs and cannot see C/T as reachable.
-- GC deletes C or T as "unreachable".
-- Commit then updates ref to C, but object is missing/corrupt history.
-
-How real Git avoids this:
-- Uses reachability closure including reflogs and recent objects.
-- Uses safety windows/pruning grace periods (`gc.pruneExpire`) so very new unreachable objects are not immediately deleted.
-- Coordinates maintenance with locking and careful object/pack handling so writers and GC do not invalidate each other.
-
-## 5. Final Notes
-
-- Keep at least 5 meaningful commits per phase in Git history.
-- Keep this README and `report.pdf` at repository root for submission.
-- All screenshot paths above are repository-relative and directly clickable.
+No license has been chosen yet; until one is added all rights are reserved by the author.
