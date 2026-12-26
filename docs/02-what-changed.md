@@ -10,7 +10,7 @@ Before reading the commit list, the short version:
 | Before | After |
 |---|---|
 | 5 commands (`init add status commit log`), `status` was a stub | 15 commands, real three-way `status`, `.minigitignore`, `branch`, `tag`, `checkout`, `diff`, `merge`, `fsck`, `gc`, `cat-file`, `ls-files`, `rev-parse`, `log` options |
-| 1 shell script that never failed, 2 small C tests | 13 C unit-test programs, 5 shell integration scripts, 2 Python test scripts; ~74,000 checks per run |
+| 1 shell script that never failed, 2 small C tests | 13 C unit-test programs, 5 shell integration scripts, 2 Python test scripts; 73,933 checks per run |
 | memory-unsafe parsing, crashes on valid input (see the gap analysis) | strict parsers, no fixed-size buffers, clean under ASan/UBSan |
 | no CI, no docs besides the course README | CI workflow, secret scan, 6 documents, scripted demo |
 | depends on `-lcrypto` (unused) | no dependencies |
