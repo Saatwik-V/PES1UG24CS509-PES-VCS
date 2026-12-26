@@ -23,6 +23,12 @@ suite that compares it against real Git.
   <img src="docs/assets/flow.svg" width="100%" alt="Objects, trees, index, commit, then log and refs">
 </picture>
 
+## Watch the walkthrough
+
+https://github.com/user-attachments/assets/16d0b423-8ce2-44bd-8ee0-52bf3b2acae8
+
+<sub>About 90 seconds: the problem, the approach, how it fits together, then proof from the tests that compare minigit with real Git.</sub>
+
 ## What it can do
 
 | | |
